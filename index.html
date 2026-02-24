@@ -1,0 +1,960 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Blood Donor Directory</title>
+
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #111a2e;
+      --muted: #9fb0d0;
+      --text: #e9f0ff;
+      --border: rgba(255, 255, 255, .12);
+      --accent: #ff3b57;
+      --accent2: #35d07f;
+      --shadow: 0 14px 50px rgba(0, 0, 0, .35);
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(1200px 800px at 12% 10%, rgba(255, 59, 87, .18), transparent 55%),
+        radial-gradient(1000px 700px at 88% 20%, rgba(53, 208, 127, .14), transparent 55%),
+        radial-gradient(900px 600px at 30% 90%, rgba(159, 176, 208, .10), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 16px 64px
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 8px 0 18px;
+    }
+
+    .brand {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(255, 59, 87, .95), rgba(255, 128, 138, .65));
+      display: grid;
+      place-items: center;
+      box-shadow: 0 12px 36px rgba(255, 59, 87, .18);
+      flex: 0 0 auto;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px
+    }
+
+    .sub {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      max-width: 560px
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, .06);
+      color: var(--muted);
+      font-size: 12.5px;
+      user-select: none;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .25);
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, .05);
+    }
+
+    .dot.on {
+      background: rgba(53, 208, 127, .95);
+      box-shadow: 0 0 0 4px rgba(53, 208, 127, .16);
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, .06);
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform .05s ease, background .2s ease;
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      user-select: none;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, .09)
+    }
+
+    .btn:active {
+      transform: translateY(1px)
+    }
+
+    .btn.primary {
+      border-color: rgba(255, 59, 87, .35);
+      background: rgba(255, 59, 87, .18);
+    }
+
+    .btn.primary:hover {
+      background: rgba(255, 59, 87, .25)
+    }
+
+    .btn.ghost {
+      background: transparent;
+    }
+
+    .btn.danger {
+      border-color: rgba(255, 59, 87, .35);
+      background: rgba(255, 59, 87, .12);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .grid {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .card {
+      background: rgba(255, 255, 255, .04);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 16px;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 12.5px;
+      margin: 0 0 12px
+    }
+
+    form {
+      display: grid;
+      gap: 10px
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width:520px) {
+      .row {
+        grid-template-columns: 1fr
+      }
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    input,
+    select,
+    textarea {
+      background: rgba(17, 26, 46, .80);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: rgba(255, 59, 87, .55);
+      box-shadow: 0 0 0 4px rgba(255, 59, 87, .14);
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 4px;
+    }
+
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+      padding-top: 6px;
+    }
+
+    .danger-text {
+      color: #ff9aa7
+    }
+
+    .tools {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .tools-left {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      width: 100%;
+    }
+
+    .tools-left>* {
+      flex: 1 1 180px
+    }
+
+    .stats {
+      color: var(--muted);
+      font-size: 12.5px;
+      margin-top: 6px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      overflow: hidden;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(17, 26, 46, .55);
+    }
+
+    thead th {
+      text-align: left;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, .04);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    tbody td {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, .06);
+      vertical-align: top;
+      font-size: 13.5px;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-weight: 650;
+      font-size: 12px;
+      border: 1px solid rgba(255, 255, 255, .12);
+      background: rgba(255, 255, 255, .06);
+    }
+
+    .empty {
+      padding: 14px;
+      color: var(--muted);
+      font-size: 13px;
+      border: 1px dashed rgba(255, 255, 255, .18);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, .03);
+    }
+
+    .footer {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    /* Modal */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .backdrop.show {
+      display: flex
+    }
+
+    .modal {
+      width: min(520px, 100%);
+      background: rgba(17, 26, 46, .98);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 14px;
+    }
+
+    .modal h3 {
+      margin: 0 0 10px;
+      font-size: 16px
+    }
+
+    .modal .muted {
+      color: var(--muted);
+      font-size: 12.5px;
+      margin: 0 0 12px
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      margin-top: 12px
+    }
+
+    .error {
+      display: none;
+      margin-top: 10px;
+      color: #ff9aa7;
+      font-size: 12.5px;
+    }
+
+    .error.show {
+      display: block
+    }
+
+    .disabled {
+      opacity: .6;
+      pointer-events: none;
+      filter: grayscale(.2);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 21s-7-4.35-7-10a7 7 0 0 1 14 0c0 5.65-7 10-7 10Z" stroke="white" stroke-width="1.6" />
+            <path d="M12 8v7M8.5 11.5h7" stroke="white" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <h1>Blood Donor Directory</h1>
+          <p class="sub">Your full donor list is preloaded. Public can view/search. Only admin can
+            add/import/export/clear.</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="pill" title="Admin mode status">
+          <span class="dot" id="adminDot"></span>
+          <span id="adminLabel">Admin: OFF</span>
+        </div>
+
+        <button class="btn" id="adminBtn">Admin Login</button>
+        <button class="btn ghost" id="logoutBtn" style="display:none">Logout</button>
+
+        <button class="btn" id="exportBtn" title="Download donors as JSON">Export</button>
+        <label class="btn" style="cursor:pointer" title="Import donors from JSON">
+          Import
+          <input id="importInput" type="file" accept="application/json" hidden />
+        </label>
+        <button class="btn danger" id="clearAllBtn" title="Delete all donors">Clear All</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- FORM -->
+      <section class="card">
+        <h2>Add Donor (Admin only)</h2>
+        <p class="hint" id="adminHint">Login as admin to add new donors.</p>
+
+        <form id="donorForm">
+          <label>
+            Full Name <span class="danger-text">*</span>
+            <input id="name" type="text" placeholder="Full Name" required minlength="2" />
+          </label>
+
+          <div class="row">
+            <label>
+              Blood Group <span class="danger-text">*</span>
+              <input id="bloodGroup" type="text" placeholder="e.g., O+, A-, B+" required />
+            </label>
+
+            <label>
+              Phone <span class="danger-text">*</span>
+              <input id="phone" type="text" placeholder="e.g., 018XXXXXXXX" required />
+            </label>
+          </div>
+
+          <div class="row">
+            <label>
+              Location <span class="danger-text">*</span>
+              <input id="location" type="text" placeholder="City / Area" required />
+            </label>
+
+            <label>
+              Last Donation Date
+              <input id="lastDonation" type="date" />
+            </label>
+          </div>
+
+          <label>
+            Notes (optional)
+            <textarea id="notes" placeholder="Availability time, hospital preference, etc."></textarea>
+          </label>
+
+          <div class="form-actions">
+            <button type="submit" class="btn primary">Add to List</button>
+            <button type="button" class="btn" id="resetBtn">Reset</button>
+          </div>
+
+          <div class="note">
+            If you publish this online, get consent before posting phone numbers. Admin password in this file is basic
+            (front-end only).
+          </div>
+        </form>
+      </section>
+
+      <!-- LIST -->
+      <section class="card">
+        <h2>Donor List</h2>
+
+        <div class="tools">
+          <div class="tools-left">
+            <input id="searchInput" type="text" placeholder="Search by name, phone, location..." />
+            <select id="filterGroup">
+              <option value="ALL" selected>All Blood Groups</option>
+            </select>
+            <select id="sortBy">
+              <option value="NEWEST" selected>Sort: Newest</option>
+              <option value="NAME">Sort: Name (A-Z)</option>
+              <option value="GROUP">Sort: Blood Group</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="stats" id="stats"></div>
+        <div id="listWrap" style="margin-top:10px"></div>
+
+        <div class="footer">
+          Donors cannot be removed individually (as you requested).
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Admin Login Modal -->
+  <div class="backdrop" id="backdrop" role="dialog" aria-modal="true" aria-label="Admin login">
+    <div class="modal">
+      <h3>Admin Login</h3>
+      <p class="muted">Enter admin password to unlock Add / Import / Export / Clear All.</p>
+
+      <label>
+        Password
+        <input id="adminPasswordInput" type="password" placeholder="Enter password" />
+      </label>
+
+      <div class="error" id="adminError">Wrong password. Try again.</div>
+
+      <div class="modal-actions">
+        <button class="btn" id="closeModalBtn">Cancel</button>
+        <button class="btn primary" id="loginModalBtn">Login</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================
+    // CONFIG
+    // =========================
+    // Change this password to whatever you want.
+    // NOTE: This is front-end only. For real security you need a backend.
+    const ADMIN_PASSWORD = "admin123";
+
+    const STORAGE_KEY = "blood_donors_v4";
+    const ADMIN_KEY = "blood_admin_session_v1";
+
+    // Full donor list from your image (names + blood group + phone).
+    // Location is included and can be filled by admin later.
+    const SEED_DONORS = [
+      { name: "Mohammad Tariqul Islam", group: "O+", phone: "01301044201", location: "" },
+      { name: "মোঃ আসরাফুল হুদা", group: "3+", phone: "1849645033", location: "" },
+      { name: "Md Shahjahan", group: "O+", phone: "01844223660", location: "" },
+      { name: "বাসু দেব নাথ", group: "এবি+", phone: "1860911334", location: "" },
+      { name: "আজহার উদ্দিন মারাত", group: "O+", phone: "1707862552", location: "" },
+      { name: "Robiul Hassan Sunny", group: "B+", phone: "01999598985", location: "" },
+      { name: "MD Saifur Rahman", group: "A+", phone: "01787623521 / 01580460382", location: "" },
+      { name: "Mohammad Mujib Uddin Moin", group: "A+", phone: "01619392828", location: "" },
+      { name: "Mohammad Nazmul Hasan", group: "B+", phone: "01984880406", location: "" },
+      { name: "TAMJED HOSSAIN TONMOY", group: "O+", phone: "+8801871459832", location: "" },
+      { name: "Sheikh Mahabubur Rahman", group: "O+", phone: "01890820628", location: "" },
+      { name: "মোঃ হাসান", group: "B+", phone: "01645081301", location: "" },
+      { name: "Tanvir Hassan", group: "B+", phone: "01815301981", location: "" },
+      { name: "Ayman", group: "B+", phone: "057 682 7872", location: "" },
+      { name: "Sheikh Atikur Rahman", group: "O+", phone: "01819094661", location: "" },
+      { name: "শেখ ফাতিম শাহরিয়ার", group: "A+", phone: "01625314702", location: "" },
+      { name: "Mostafizur Rahman Rabby", group: "O+", phone: "01866126915", location: "" },
+      { name: "Mohammad Rakib", group: "O+", phone: "0533746903", location: "" },
+      { name: "Jahidul islam saju", group: "O+", phone: "01981011311", location: "" },
+      { name: "Afran", group: "O+", phone: "01891606374", location: "" },
+      { name: "MD ARIFUL ISLAM", group: "B+", phone: "01628654767", location: "" },
+      { name: "Md jony", group: "A+", phone: "01868731886", location: "" },
+      { name: "sakib ab", group: "b+", phone: "01875903863", location: "" },
+      { name: "Kabir Ahmmed Shamim", group: "O+", phone: "01813003416", location: "" },
+      { name: "Ibrahim Ahmed", group: "A-", phone: "01605954466", location: "" },
+      { name: "Leo Abdullah Bin Sakib", group: "O+", phone: "01632722655", location: "" },
+      { name: "Mohammad Nahid", group: "O+", phone: "01866127454", location: "" },
+      { name: "তকি মোঃ মামুন রেজা", group: "O+", phone: "01998999089", location: "" },
+      { name: "Joy Chowdhury", group: "B+", phone: "01826583692", location: "" },
+      { name: "Akash", group: "A+", phone: "+971547250248", location: "" },
+      { name: "Md Imtiaz Uddin", group: "O-", phone: "01843001122", location: "" },
+      { name: "Imran Mahmud Emon", group: "B+", phone: "+1 7802172909", location: "" },
+      { name: "কাজী আরাফাত", group: "O+", phone: "+971562874941", location: "" },
+      { name: "Md siam ahmed", group: "B-", phone: "01601270773", location: "" }
+    ];
+
+    // =========================
+    // ELEMENTS
+    // =========================
+    const form = document.getElementById("donorForm");
+    const nameEl = document.getElementById("name");
+    const groupEl = document.getElementById("bloodGroup");
+    const phoneEl = document.getElementById("phone");
+    const locationEl = document.getElementById("location");
+    const lastDonationEl = document.getElementById("lastDonation");
+    const notesEl = document.getElementById("notes");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const listWrap = document.getElementById("listWrap");
+    const statsEl = document.getElementById("stats");
+    const searchInput = document.getElementById("searchInput");
+    const filterGroup = document.getElementById("filterGroup");
+    const sortBy = document.getElementById("sortBy");
+
+    const exportBtn = document.getElementById("exportBtn");
+    const importInput = document.getElementById("importInput");
+    const clearAllBtn = document.getElementById("clearAllBtn");
+
+    const adminBtn = document.getElementById("adminBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const adminDot = document.getElementById("adminDot");
+    const adminLabel = document.getElementById("adminLabel");
+    const adminHint = document.getElementById("adminHint");
+
+    // modal
+    const backdrop = document.getElementById("backdrop");
+    const adminPasswordInput = document.getElementById("adminPasswordInput");
+    const adminError = document.getElementById("adminError");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const loginModalBtn = document.getElementById("loginModalBtn");
+
+    // =========================
+    // HELPERS
+    // =========================
+    function uid() {
+      return crypto?.randomUUID?.() || ("id_" + Math.random().toString(16).slice(2) + Date.now());
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function loadDonors() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveDonors() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(donors));
+    }
+
+    function normalizeForSearch(s) {
+      return String(s || "").toLowerCase();
+    }
+
+    function buildGroupOptions() {
+      const current = filterGroup.value || "ALL";
+      const groups = Array.from(new Set(donors.map(d => d.group).filter(Boolean)))
+        .sort((a, b) => a.localeCompare(b));
+
+      filterGroup.innerHTML = `<option value="ALL">All Blood Groups</option>` +
+        groups.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
+
+      // keep current selection if still exists
+      const exists = groups.includes(current);
+      filterGroup.value = exists ? current : "ALL";
+    }
+
+    function compare(a, b) {
+      const mode = sortBy.value;
+      if (mode === "NAME") return a.name.localeCompare(b.name);
+      if (mode === "GROUP") return a.group.localeCompare(b.group) || a.name.localeCompare(b.name);
+      return b.createdAt - a.createdAt; // NEWEST
+    }
+
+    function filteredDonors() {
+      const q = searchInput.value.trim().toLowerCase();
+      const g = filterGroup.value;
+
+      return donors
+        .filter(d => (g === "ALL" ? true : d.group === g))
+        .filter(d => {
+          if (!q) return true;
+          const hay = `${d.name} ${d.phone} ${d.location || ""} ${d.group}`.toLowerCase();
+          return hay.includes(q);
+        })
+        .slice()
+        .sort(compare);
+    }
+
+    function render() {
+      buildGroupOptions();
+
+      const list = filteredDonors();
+      const total = donors.length;
+      const showing = list.length;
+
+      statsEl.textContent = `Showing ${showing} of ${total} donor${total === 1 ? "" : "s"}.`;
+
+      if (list.length === 0) {
+        listWrap.innerHTML = `<div class="empty">No donors found.</div>`;
+        return;
+      }
+
+      const rows = list.map(d => {
+        const lastDonationDisplay = d.lastDonation ? escapeHtml(d.lastDonation) : "—";
+        const locationDisplay = d.location ? escapeHtml(d.location) : "—";
+        const notesDisplay = d.notes ? escapeHtml(d.notes) : "—";
+
+        return `
+          <tr>
+            <td>
+              <div style="font-weight:650">${escapeHtml(d.name)}</div>
+              <div style="color:var(--muted);font-size:12px">${locationDisplay}</div>
+            </td>
+            <td><span class="tag">${escapeHtml(d.group)}</span></td>
+            <td style="font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;">
+              ${escapeHtml(d.phone)}
+            </td>
+            <td>${lastDonationDisplay}</td>
+            <td>${notesDisplay}</td>
+          </tr>
+        `;
+      }).join("");
+
+      listWrap.innerHTML = `
+        <div style="max-height:560px; overflow:auto; border-radius:14px;">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:26%">Name / Location</th>
+                <th style="width:10%">Group</th>
+                <th style="width:20%">Phone</th>
+                <th style="width:14%">Last Donation</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // =========================
+    // ADMIN MODE (front-end only)
+    // =========================
+    let isAdmin = localStorage.getItem(ADMIN_KEY) === "1";
+
+    function setAdminMode(on) {
+      isAdmin = !!on;
+      localStorage.setItem(ADMIN_KEY, on ? "1" : "0");
+
+      adminDot.classList.toggle("on", isAdmin);
+      adminLabel.textContent = isAdmin ? "Admin: ON" : "Admin: OFF";
+      adminBtn.style.display = isAdmin ? "none" : "inline-flex";
+      logoutBtn.style.display = isAdmin ? "inline-flex" : "none";
+      adminHint.textContent = isAdmin ? "Admin unlocked. You can add donors and use Import/Export/Clear All." : "Login as admin to add new donors.";
+
+      // Enable/disable form + admin actions
+      const formControls = [nameEl, groupEl, phoneEl, locationEl, lastDonationEl, notesEl];
+      formControls.forEach(el => el.disabled = !isAdmin);
+      form.querySelector('button[type="submit"]').disabled = !isAdmin;
+
+      exportBtn.disabled = !isAdmin;
+      importInput.disabled = !isAdmin;
+      clearAllBtn.disabled = !isAdmin;
+
+      exportBtn.classList.toggle("disabled", !isAdmin);
+      clearAllBtn.classList.toggle("disabled", !isAdmin);
+    }
+
+    function openModal() {
+      adminError.classList.remove("show");
+      adminPasswordInput.value = "";
+      backdrop.classList.add("show");
+      setTimeout(() => adminPasswordInput.focus(), 50);
+    }
+
+    function closeModal() {
+      backdrop.classList.remove("show");
+    }
+
+    function tryLogin() {
+      const pwd = adminPasswordInput.value || "";
+      if (pwd === ADMIN_PASSWORD) {
+        setAdminMode(true);
+        closeModal();
+      } else {
+        adminError.classList.add("show");
+      }
+    }
+
+    // =========================
+    // INIT DONORS
+    // =========================
+    let donors = loadDonors();
+    if (!donors) {
+      donors = SEED_DONORS.map((d, i) => ({
+        id: uid(),
+        name: d.name,
+        group: d.group,
+        phone: d.phone,
+        location: d.location || "",
+        lastDonation: "",
+        notes: "",
+        createdAt: Date.now() - (SEED_DONORS.length - i) * 1000
+      }));
+      saveDonors();
+    }
+
+    // =========================
+    // EVENTS
+    // =========================
+    adminBtn.addEventListener("click", openModal);
+    logoutBtn.addEventListener("click", () => setAdminMode(false));
+
+    closeModalBtn.addEventListener("click", closeModal);
+    loginModalBtn.addEventListener("click", tryLogin);
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) closeModal();
+    });
+    adminPasswordInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") tryLogin();
+      if (e.key === "Escape") closeModal();
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!isAdmin) return;
+
+      const name = nameEl.value.trim();
+      const group = groupEl.value.trim();
+      const phone = phoneEl.value.trim();
+      const location = locationEl.value.trim();
+      const lastDonation = lastDonationEl.value;
+      const notes = notesEl.value.trim();
+
+      if (!name || !group || !phone || !location) {
+        alert("Please fill in Name, Blood Group, Phone, and Location.");
+        return;
+      }
+
+      donors.push({
+        id: uid(),
+        name,
+        group,
+        phone,
+        location,
+        lastDonation: lastDonation || "",
+        notes: notes || "",
+        createdAt: Date.now()
+      });
+
+      saveDonors();
+      form.reset();
+      render();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      form.reset();
+      nameEl.focus();
+    });
+
+    [searchInput, filterGroup, sortBy].forEach(el => {
+      el.addEventListener("input", render);
+      el.addEventListener("change", render);
+    });
+
+    exportBtn.addEventListener("click", () => {
+      if (!isAdmin) return;
+
+      const data = JSON.stringify(donors, null, 2);
+      const blob = new Blob([data], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "donors.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    importInput.addEventListener("change", async () => {
+      if (!isAdmin) return;
+      const file = importInput.files?.[0];
+      if (!file) return;
+
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+
+        if (!Array.isArray(parsed)) {
+          alert("Invalid file. Expected an array of donors.");
+          return;
+        }
+
+        const cleaned = parsed
+          .filter(x => x && typeof x === "object")
+          .map(x => ({
+            id: String(x.id || uid()),
+            name: String(x.name || "").trim(),
+            group: String(x.group || "").trim(),
+            phone: String(x.phone || "").trim(),
+            location: String(x.location || "").trim(),
+            lastDonation: String(x.lastDonation || ""),
+            notes: String(x.notes || ""),
+            createdAt: Number(x.createdAt || Date.now())
+          }))
+          .filter(x => x.name && x.group && x.phone);
+
+        if (cleaned.length === 0) {
+          alert("No valid donors found in the file.");
+          return;
+        }
+
+        const ok = confirm(`Import ${cleaned.length} donors? This will merge with your current list.`);
+        if (!ok) return;
+
+        donors = donors.concat(cleaned);
+        saveDonors();
+        render();
+      } catch {
+        alert("Import failed. Please make sure it's a valid JSON file.");
+      } finally {
+        importInput.value = "";
+      }
+    });
+
+    clearAllBtn.addEventListener("click", () => {
+      if (!isAdmin) return;
+      if (donors.length === 0) return;
+
+      const ok = confirm("Are you sure you want to delete ALL donors?");
+      if (!ok) return;
+
+      donors = [];
+      saveDonors();
+      render();
+    });
+
+    // =========================
+    // START
+    // =========================
+    setAdminMode(isAdmin);
+    render();
+  </script>
+</body>
+
+</html>
